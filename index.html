@@ -1,21 +1,2358 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>나의 기록 블로그</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="기계항공공학 · 거시/미시경제 · 미니 프로젝트 기록 공간" />
+  <title>나의 기록 블로그 — 기계항공공학 · 거시/미시경제 · 미니 프로젝트 기록 공간</title>
   <style>
-    body { max-width: 680px; margin: 60px auto; padding: 0 20px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.7; color: #1f2937; }
-    h1 { font-size: 2rem; margin-bottom: 0.4rem; }
-    p.sub { color: #6b7280; margin-top: 0; }
-    .card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px 20px; margin-top: 24px; }
+    /* ==========================================================================
+       1. 디자인 토큰 (라이트 / 다크 모드)
+       ========================================================================== */
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f3f3f4;
+      --surface-hover: #efefef;
+      --text: #141416;
+      --text-secondary: #5a5a64;
+      --text-tertiary: #8c8c96;
+      --border: rgba(20, 20, 22, 0.09);
+      --border-strong: rgba(20, 20, 22, 0.16);
+      --accent: #1d4ed8;
+      --accent-soft: rgba(29, 78, 216, 0.08);
+      --warn: #b45309;
+      --warn-bg: rgba(217, 119, 6, 0.1);
+      --danger: #b91c1c;
+      --danger-bg: rgba(220, 38, 38, 0.1);
+      --ok: #047857;
+      --ok-bg: rgba(5, 150, 105, 0.1);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --max-w: 720px;
+      --header-h: 60px;
+      --font-sans: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont,
+        "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      color-scheme: light;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0e0e10;
+      --surface: #151518;
+      --surface-subtle: #1d1d22;
+      --surface-hover: #24242a;
+      --text: #ededf0;
+      --text-secondary: #a0a0aa;
+      --text-tertiary: #6e6e78;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.13);
+      --warn: #fbbf24;
+      --warn-bg: rgba(251, 191, 36, 0.12);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.14);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.12);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+
+    /* ==========================================================================
+       2. 기본 리셋 및 타이포그래피
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.72;
+      letter-spacing: -0.011em;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    @media (max-width: 520px) {
+      .container { padding: 0 18px; }
+    }
+
+    /* ==========================================================================
+       3. 상단 고정 내비게이션 헤더
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: var(--header-h);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .header-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .brand:hover .brand-dot {
+      background: var(--accent);
+      transform: scale(1.25);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-link {
+      font-size: 14px;
+      font-weight: 450;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      transition: color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    .nav-link.active {
+      color: var(--text);
+      font-weight: 600;
+      background: var(--surface-subtle);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      margin-left: 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      background: var(--surface);
+      transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .theme-toggle svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .brand-text { display: none; }
+      .nav-link { font-size: 13px; padding: 6px 8px; }
+    }
+
+    /* ==========================================================================
+       4. 메인 레이아웃 & 화면 전환
+       ========================================================================== */
+    main {
+      min-height: calc(100vh - var(--header-h) - 110px);
+      padding: 56px 0 88px;
+    }
+
+    @media (max-width: 520px) {
+      main { padding: 36px 0 64px; }
+    }
+
+    .view-enter {
+      animation: fadeSlide 0.22s ease-out both;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 홈 히어로 */
+    .hero {
+      padding-bottom: 44px;
+      margin-bottom: 44px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-eyebrow {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      margin: 0 0 14px;
+      letter-spacing: 0.01em;
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.032em;
+      line-height: 1.28;
+      margin: 0 0 16px;
+    }
+
+    .hero p {
+      margin: 0 0 24px;
+      font-size: 15.5px;
+      color: var(--text-secondary);
+      max-width: 560px;
+      line-height: 1.72;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 550;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.88;
+      background: var(--text);
+    }
+
+    /* 섹션 헤더 */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      margin: 0;
+    }
+
+    .section-more {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      transition: color 0.15s ease;
+    }
+
+    .section-more:hover {
+      color: var(--text);
+    }
+
+    .page-head {
+      margin-bottom: 28px;
+    }
+
+    .page-head h1 {
+      font-size: clamp(24px, 3.6vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0 0 8px;
+    }
+
+    .page-head p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       5. 카테고리 필터 필 & 글 목록
+       ========================================================================== */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .pill {
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .pill.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .post-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .post-item {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 20px;
+      padding: 22px 12px;
+      margin: 0 -12px;
+      border-bottom: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: background-color 0.15s ease;
+    }
+
+    .post-item:first-child {
+      border-top: 1px solid var(--border);
+    }
+
+    .post-item:hover {
+      background: var(--surface-subtle);
+    }
+
+    .post-date {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+      padding-top: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .post-body {
+      min-width: 0;
+    }
+
+    .post-item-title {
+      font-size: 16.5px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .post-item-excerpt {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      margin: 0 0 10px;
+      line-height: 1.6;
+    }
+
+    .post-meta-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .post-item:hover .tag {
+      background: var(--surface);
+    }
+
+    .empty-state {
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--text-tertiary);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 14.5px;
+    }
+
+    @media (max-width: 560px) {
+      .post-item {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 18px 8px;
+        margin: 0 -8px;
+      }
+      .post-date { padding-top: 0; }
+    }
+
+    /* ==========================================================================
+       6. 글 상세 읽기 화면 (#post/<slug>)
+       ========================================================================== */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      padding: 5px 10px 5px 6px;
+      border-radius: var(--radius-sm);
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--text);
+      background: var(--surface-subtle);
+    }
+
+    .article-header {
+      margin-bottom: 36px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .article-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      margin-bottom: 14px;
+    }
+
+    .article-title {
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 720;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+      margin: 0 0 14px;
+    }
+
+    .article-subtitle {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    /* 본문 에디토리얼 스타일 */
+    .prose {
+      font-size: 16px;
+      line-height: 1.82;
+      color: var(--text);
+    }
+
+    .prose > *:first-child { margin-top: 0; }
+
+    .prose h2 {
+      font-size: 20px;
+      font-weight: 680;
+      letter-spacing: -0.025em;
+      margin: 40px 0 14px;
+      line-height: 1.38;
+    }
+
+    .prose h3 {
+      font-size: 16.5px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 28px 0 10px;
+    }
+
+    .prose p {
+      margin: 0 0 18px;
+    }
+
+    .prose ul, .prose ol {
+      margin: 0 0 20px;
+      padding-left: 22px;
+    }
+
+    .prose li {
+      margin-bottom: 8px;
+    }
+
+    .prose strong {
+      font-weight: 650;
+    }
+
+    .prose blockquote {
+      margin: 24px 0;
+      padding: 14px 18px;
+      border-left: 3px solid var(--border-strong);
+      background: var(--surface-subtle);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    .prose blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .prose pre {
+      margin: 22px 0;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .prose code:not(pre code) {
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .summary-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 0 0 30px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-box-label {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    .summary-box ol {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 14.5px;
+      line-height: 1.68;
+      color: var(--text-secondary);
+    }
+
+    .summary-box li {
+      margin-bottom: 4px;
+    }
+
+    .summary-box li:last-child {
+      margin-bottom: 0;
+    }
+
+    .glossary {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 20px 0 8px;
+      background: var(--surface);
+    }
+
+    .glossary-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 16px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14.5px;
+    }
+
+    .glossary-row:last-child {
+      border-bottom: none;
+    }
+
+    .glossary-term {
+      font-weight: 650;
+      color: var(--text);
+    }
+
+    .glossary-desc {
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    @media (max-width: 520px) {
+      .glossary-row {
+        grid-template-columns: 1fr;
+        gap: 4px;
+      }
+    }
+
+    .article-footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ==========================================================================
+       7. 인터랙티브 에어포일 시뮬레이터 (Bartosz 스타일 미니 랩)
+       ========================================================================== */
+    .sim-card {
+      margin: 28px 0 32px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sim-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .sim-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-badge {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+
+    .status-ok {
+      color: var(--ok);
+      background: var(--ok-bg);
+    }
+
+    .status-warn {
+      color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .status-stall {
+      color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .sim-canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: var(--surface);
+    }
+
+    #airfoilCanvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+    }
+
+    @media (max-width: 520px) {
+      #airfoilCanvas { height: 240px; }
+    }
+
+    .sim-controls {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .slider-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      min-width: 92px;
+    }
+
+    .aoa-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .aoa-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: grab;
+      transition: transform 0.12s ease;
+    }
+
+    .aoa-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    .aoa-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2px solid var(--surface);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: grab;
+    }
+
+    .aoa-value {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 650;
+      min-width: 54px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sim-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .mini-btn.active {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface);
+      font-weight: 600;
+    }
+
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric-box {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .metric-name {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      margin-bottom: 3px;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 650;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    #clCurveCanvas {
+      display: block;
+      width: 100%;
+      height: 82px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    @media (max-width: 600px) {
+      .sim-metrics { grid-template-columns: 1fr; }
+      .metric-grid { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .metric-val { font-size: 14px; }
+      .slider-label { min-width: auto; font-size: 13px; }
+    }
+
+    /* ==========================================================================
+       8. Projects 카드 그리드 & About 레이아웃
+       ========================================================================== */
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 620px) {
+      .project-grid { grid-template-columns: 1fr; }
+    }
+
+    .project-card {
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: border-color 0.15s ease, transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .project-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .project-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .project-status {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+
+    .project-arrow {
+      font-size: 14px;
+      color: var(--text-tertiary);
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .project-card:hover .project-arrow {
+      color: var(--text);
+      transform: translate(2px, -2px);
+    }
+
+    .project-title {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+
+    .project-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.62;
+      margin: 0 0 16px;
+      flex: 1;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .about-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .about-card h2 {
+      font-size: 16px;
+      font-weight: 650;
+      margin: 0 0 12px;
+      letter-spacing: -0.015em;
+    }
+
+    .about-card p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin: 0 0 12px;
+      line-height: 1.72;
+    }
+
+    .about-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .contact-list {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14.5px;
+      gap: 12px;
+    }
+
+    .contact-label {
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .contact-value {
+      color: var(--text);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .contact-value a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* 푸터 */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
-  <h1>안녕하세요, 첫 블로그입니다</h1>
-  <p class="sub">기계항공공학 · 거시/미시경제 · 미니 프로젝트 기록 공간</p>
-  <div class="card">
-    <strong>2026.12.25</strong> — GitHub Pages로 나만의 블로그 첫 화면을 열었습니다.
-  </div>
+  <!-- 상단 헤더 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand" aria-label="홈으로 이동">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-text" id="siteTitle">나의 기록 블로그</span>
+      </a>
+      <div class="header-right">
+        <nav class="nav" aria-label="주요 메뉴">
+          <a href="#home" class="nav-link" data-nav="home">Home</a>
+          <a href="#posts" class="nav-link" data-nav="posts">Posts</a>
+          <a href="#projects" class="nav-link" data-nav="projects">Projects</a>
+          <a href="#about" class="nav-link" data-nav="about">About</a>
+        </nav>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="테마 전환" title="라이트/다크 모드 전환">
+          <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 (해시 라우팅으로 전환) -->
+  <main class="container" id="app" aria-live="polite"></main>
+
+  <!-- 푸터 -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span id="footerText">© 2026 나의 기록 블로그. Built as a single HTML file.</span>
+      <span class="mono">GitHub Pages Ready</span>
+    </div>
+  </footer>
+
+  <!-- 인페이지 토스트 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       [설정 영역] 블로그 기본 정보
+       - 아래 SITE_CONFIG 값만 수정하면 상단 제목, 푸터, 소개 문구가 함께 바뀝니다.
+       ========================================================================== */
+    const SITE_CONFIG = {
+      title: "나의 기록 블로그",
+      subtitle: "기계항공공학 · 거시/미시경제 · 미니 프로젝트 기록 공간",
+      author: "홍길동",
+      email: "your-email@example.com",
+      githubUrl: "https://github.com/username",
+      repoHint: "https://github.com/username/username.github.io",
+      year: "2026"
+    };
+
+    /* ==========================================================================
+       [카테고리 목록] 필터 버튼 순서
+       ========================================================================== */
+    const CATEGORIES = ["전체", "기계항공", "경제·주식", "프로젝트", "회고"];
+
+    /* ==========================================================================
+       [새 글 추가하는 방법] — GitHub 웹 에디터에서 바로 수정 가능!
+       1. GitHub 저장소에서 index.html 클릭 -> 연필 아이콘(Edit this file) 클릭
+       2. 아래 POSTS 배열의 맨 위( { ... } )에 새 객체 블록을 복사해 붙여넣기
+       3. slug(영문 주소), title, date, category, tags, excerpt, content 수정
+       4. 우측 상단 "Commit changes..." 클릭 -> 약 1분 뒤 블로그 자동 반영!
+
+       * 템플릿:
+       {
+         slug: "my-new-post",              // 영문 소문자-하이픈 (중복 불가)
+         title: "새 글 제목",
+         subtitle: "한 줄 부제 (선택)",
+         date: "2026-12-26",               // YYYY-MM-DD
+         category: "기계항공",             // 기계항공 | 경제·주식 | 프로젝트 | 회고
+         tags: ["태그1", "태그2"],
+         readingTime: "3분",
+         excerpt: "목록에 표시될 짧은 요약 문장입니다.",
+         content: `
+           <p>본문 문단을 HTML 태그로 자유롭게 작성할 수 있습니다.</p>
+           <h2>소제목</h2>
+           <p>필요하다면 <strong>강조</strong>나 리스트도 쓸 수 있습니다.</p>
+         `
+       },
+       ========================================================================== */
+    const POSTS = [
+      {
+        slug: "lift-and-aoa",
+        title: "양력과 받음각(Angle of Attack), 그림으로 이해하기",
+        subtitle: "공기가 날개를 지날 때 유선이 어떻게 휘고, 왜 약 15° 근처에서 갑자기 실속이 일어나는지 직접 움직이며 확인해 봅니다.",
+        date: "2026-12-24",
+        category: "기계항공",
+        tags: ["유체역학", "공기역학", "시뮬레이션"],
+        readingTime: "5분",
+        excerpt: "슬라이더로 받음각을 -5°에서 +20°까지 조절하며 유선 변화, 상대 양력계수(CL), 실속(Stall) 구간을 직접 관찰하는 인터랙티브 노트입니다.",
+        initWidget: "airfoil",
+        content: `
+          <p>
+            비행기가 하늘에 뜨는 이유를 설명할 때 가장 자주 등장하는 개념이 <strong>양력(Lift)</strong>과
+            <strong>받음각(Angle of Attack, α)</strong>입니다. 수식으로 외우면 간단해 보이지만,
+            실제로 공기가 날개(에어포일) 표면을 따라 어떻게 흐르고 언제 떨어져 나가는지 눈으로 보면 직관이 훨씬 단단해집니다.
+          </p>
+
+          <p>
+            아래 시뮬레이터의 슬라이더를 좌우로 움직여 보세요. 받음각이 커질수록 공기가 날개 뒤쪽 아래로 더 강하게 꺾이면서
+            (하향류, downwash) 양력이 증가하지만, 약 <strong>15°를 넘어서는 순간</strong> 날개 윗면의 유동이 표면을 따라가지 못하고
+            떨어져 나가는 <strong>실속(Stall)</strong>이 발생합니다.
+          </p>
+
+          <!-- 인터랙티브 에어포일 시뮬레이션 마운트 포인트 -->
+          <div class="sim-card" id="airfoilWidget">
+            <div class="sim-top">
+              <span class="sim-label">
+                <span>INTERACTIVE · NACA 2412</span>
+                <span class="status-badge status-ok" id="flowStatusBadge">정상 유동</span>
+              </span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="mini-btn" id="simPauseBtn">일시정지</button>
+                <button type="button" class="mini-btn" id="simResetBtn">초기화</button>
+              </div>
+            </div>
+
+            <div class="sim-canvas-wrap">
+              <canvas id="airfoilCanvas" aria-label="에어포일 받음각 및 유선 시뮬레이션"></canvas>
+            </div>
+
+            <div class="sim-controls">
+              <div class="slider-row">
+                <label class="slider-label" for="aoaSlider">받음각 (α)</label>
+                <input type="range" id="aoaSlider" class="aoa-slider" min="-5" max="20" step="0.5" value="6" />
+                <span class="aoa-value" id="aoaValue">+6.0°</span>
+              </div>
+
+              <div class="sim-presets">
+                <div class="preset-group" role="group" aria-label="받음각 빠른 선택">
+                  <button type="button" class="mini-btn" data-aoa="-2">-2° 하강</button>
+                  <button type="button" class="mini-btn" data-aoa="0">0° 수평</button>
+                  <button type="button" class="mini-btn active" data-aoa="6">6° 순항</button>
+                  <button type="button" class="mini-btn" data-aoa="14">14° 임계 직전</button>
+                  <button type="button" class="mini-btn" data-aoa="18">18° 실속</button>
+                </div>
+                <span class="mono" style="font-size:11.5px; color:var(--text-tertiary);">임계 받음각 ≈ 15°</span>
+              </div>
+
+              <div class="sim-metrics">
+                <div class="metric-grid">
+                  <div class="metric-box">
+                    <div class="metric-name">상대 양력계수 (CL)</div>
+                    <div class="metric-val" id="clValue">0.88</div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="metric-name">실속 여유각</div>
+                    <div class="metric-val" id="marginValue">9.0°</div>
+                  </div>
+                  <div class="metric-box">
+                    <div class="metric-name">박리 강도</div>
+                    <div class="metric-val" id="sepValue">0%</div>
+                  </div>
+                </div>
+                <canvas id="clCurveCanvas" aria-label="받음각 대비 양력계수 곡선"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <h2>1. 받음각이 커지면 왜 양력이 늘어날까?</h2>
+          <p>
+            시뮬레이터에서 <code>0°</code>에서 <code>10°</code>로 슬라이더를 올려보면, 날개 윗면을 지나는 유선의 간격이 좁아지고
+            날개 뒤쪽에서는 공기가 아래 방향으로 꺾입니다. 얇은 익형 이론(Thin Airfoil Theory)에서는 실속 이전 구간에서
+            양력계수가 받음각에 거의 선형으로 비례합니다.
+          </p>
+          <blockquote>
+            <p>
+              <strong>C<sub>L</sub> ≈ 2π (α − α<sub>0</sub>)</strong> — 캠버가 있는 익형은 받음각이 0°여도 약간의 양력이 발생합니다(여기서는 α<sub>0</sub> ≈ −2° 근사).
+            </p>
+          </blockquote>
+          <p>
+            윗면의 유속이 빨라지면서 베르누이 원리에 따라 압력이 낮아지고, 동시에 뉴턴의 제3법칙 관점에서는 날개가 공기를
+            아래로 밀어내면서 그 반작용으로 위쪽 방향의 힘을 받습니다. 두 설명은 서로 다른 현상이 아니라 같은 유동장의 두 얼굴입니다.
+          </p>
+
+          <h2>2. 15°를 넘어서면 일어나는 일: 경계층 박리와 실속</h2>
+          <p>
+            <code>14°</code>에서 <code>18°</code>로 넘어가면 날개 윗면 뒤쪽부터 유동이 흐트러지며 빨간 소용돌이(박리 영역)가 커집니다.
+            공기는 날개 앞전을 돌아 윗면을 지날 때 가속되었다가 뒤쪽으로 갈수록 압력이 다시 높아지는 <strong>역압력구배(Adverse Pressure Gradient)</strong>를 만납니다.
+          </p>
+          <ul>
+            <li><strong>낮은 받음각:</strong> 경계층이 역압력구배를 이겨내고 뒷전까지 매끄럽게 붙어 흐릅니다.</li>
+            <li><strong>임계 받음각 근처 (≈14°–15°):</strong> 뒷전 부근부터 속도가 0에 가까워지며 박리가 시작됩니다.</li>
+            <li><strong>실속 구간 (15° 초과):</strong> 윗면에 큰 와류가 형성되면서 압력 회복에 실패하고 양력이 급감하며 항력은 급증합니다.</li>
+          </ul>
+          <p>
+            참고로 위 캔버스는 개념 이해를 돕기 위해 만든 <strong>정성적·근사적 시각화 모델</strong>입니다. 실제 설계에서는
+            레이놀즈 수(Re), 마하 수, 표면 거칠기, 플랩 전개 여부에 따라 임계 받음각과 최대 양력계수(C<sub>L,max</sub>)가 달라집니다.
+          </p>
+        `
+      },
+      {
+        slug: "macro-rates-aerospace",
+        title: "금리·환율 변화와 항공우주·성장주 연결해 보기",
+        subtitle: "거시지표를 뉴스 헤드라인으로만 읽지 않고, 현금흐름·설비투자·원가 구조와 한 줄씩 연결해 정리한 공부 노트입니다.",
+        date: "2026-12-18",
+        category: "경제·주식",
+        tags: ["거시경제", "금리", "환율", "항공우주"],
+        readingTime: "4분",
+        excerpt: "3줄 요약, 거시 배경, 산업 연결고리, 가설, 용어 정리 틀로 금리와 환율이 항공우주·성장 섹터에 미치는 경로를 짚어봅니다.",
+        content: `
+          <div class="summary-box">
+            <div class="summary-box-label">3줄 요약</div>
+            <ol>
+              <li>금리 상승은 미래 현금흐름의 현재가치를 낮춰, 수익 실현 시점이 먼 항공우주·성장주의 밸류에이션 부담을 키운다.</li>
+              <li>환율 변동은 기체·부품 수출 기업의 매출 환산 이익과 외화 결제 원가(엔진·원자재·연료비)에 서로 다른 방향으로 작용한다.</li>
+              <li>단기 주가 등락보다 <strong>수주잔고(Backlog), 조달금리, 인도 일정</strong>을 함께 확인하는 습관이 중요하다.</li>
+            </ol>
+          </div>
+
+          <h2>거시 배경</h2>
+          <p>
+            시장금리가 오르면 채권처럼 비교적 안전한 자산의 기대수익률이 높아집니다. 반대로 당장의 이익보다 5~10년 뒤의
+            성장을 기대받는 기업은 미래 이익을 현재 가치로 할인할 때 쓰이는 <strong>할인율</strong>이 커집니다.
+            여기에 원/달러 환율까지 크게 출렁이면, 달러로 계약을 맺고 부품을 들여오는 제조·항공 산업은 손익 구조의 변동성이 동시에 커집니다.
+          </p>
+
+          <h2>산업 연결고리: 항공우주와 성장주</h2>
+          <p>
+            항공우주·방산·우주발사체 분야는 개발 기간이 길고 초기 설비투자(CAPEX) 규모가 큰 전형적인 자본집약 산업입니다.
+            금리와 환율은 대략 세 가지 경로로 기업 실적과 기대감에 전달됩니다.
+          </p>
+          <ul>
+            <li><strong>조달 비용과 밸류에이션:</strong> 고금리 환경에서는 R&D와 생산설비 증설을 위한 차입 비용이 올라가고, 아직 현금흐름이 작은 뉴스페이스·성장주일수록 할인율 민감도가 커집니다.</li>
+            <li><strong>항공사 리스·인도 수요:</strong> 민항기 제조사는 항공사들이 항공기를 리스하거나 금융을 일으켜 구매합니다. 금리가 높으면 항공사의 기체 조달 부담이 커져 인도 시점이나 옵션 행사에 영향을 줄 수 있습니다.</li>
+            <li><strong>달러 결제와 원가 민감도:</strong> 국내 항공 부품·방산 기업 입장에서는 달러 강세가 수출 단가 환산에 유리할 수 있지만, 달러로 결제하는 원재료·부품·엔진 조달 비용 역시 함께 올라갑니다.</li>
+          </ul>
+
+          <h2>개인 가설 (앞으로 확인해 볼 질문)</h2>
+          <blockquote>
+            <p>
+              “금리가 내려가는 국면이 오더라도 <strong>모든 항공우주 기업</strong>이 똑같이 움직이지는 않을 것이다.
+              이미 <strong>다년간 수주잔고</strong>가 쌓여 있고 현금흐름이 안정적인 대형 기체·엔진·방산 기업과,
+              외부 자금 조달 의존도가 높은 초기 성장 기업은 금리 인하에 반응하는 속도와 폭이 다를 것이다.”
+            </p>
+          </blockquote>
+          <p>
+            다음 분기 실적 시즌에는 ① 수주잔고 증감, ② 잉여현금흐름(FCF), ③ 달러 환율 민감도 언급 여부를 메모해 두고
+            이 가설이 맞는지 틀리는지 꾸준히 점검해 보려 합니다.
+          </p>
+
+          <h2>용어 정리</h2>
+          <div class="glossary">
+            <div class="glossary-row">
+              <div class="glossary-term">할인율 (Discount Rate)</div>
+              <div class="glossary-desc">미래에 벌어들일 현금을 현재 가치로 환산할 때 적용하는 비율. 일반적으로 시장금리가 오르면 할인율도 함께 올라갑니다.</div>
+            </div>
+            <div class="glossary-row">
+              <div class="glossary-term">CAPEX (설비투자)</div>
+              <div class="glossary-desc">공장, 생산라인, 연구장비 등 장기 자산을 늘리기 위해 쓰는 자본적 지출입니다.</div>
+            </div>
+            <div class="glossary-row">
+              <div class="glossary-term">수주잔고 (Backlog)</div>
+              <div class="glossary-desc">이미 계약을 마쳤지만 아직 고객에게 인도하거나 매출로 인식하지 않은 남은 주문 물량입니다.</div>
+            </div>
+            <div class="glossary-row">
+              <div class="glossary-term">잉여현금흐름 (FCF)</div>
+              <div class="glossary-desc">영업으로 벌어들인 현금에서 설비투자를 빼고 회사에 실제로 남는 자유 현금입니다.</div>
+            </div>
+          </div>
+          <p style="font-size:13px; color:var(--text-tertiary); margin-top:16px;">
+            ※ 이 글은 공학 전공생의 거시경제·산업 학습 기록이며, 특정 종목에 대한 매수·매도 권유가 아닙니다.
+          </p>
+        `
+      },
+      {
+        slug: "first-github-pages-blog",
+        title: "GitHub Pages로 나만의 첫 블로그를 열며",
+        subtitle: "복잡한 빌드 도구 대신 단일 HTML 파일 하나로 시작한 이유와, 한 달에 한 번씩 쌓아갈 기록의 기준.",
+        date: "2026-12-01",
+        category: "회고",
+        tags: ["시작", "블로그", "월간로그"],
+        readingTime: "2분",
+        excerpt: "예쁘게 꾸미는 데 시간을 다 쓰기보다, 전공 공부와 경제 메모, 작은 실험을 오래 남길 수 있는 가장 가벼운 구조를 골랐습니다.",
+        content: `
+          <p>
+            블로그를 만들려고 마음먹을 때마다 프레임워크를 고르고, 패키지를 설치하고, 테마를 손보다가
+            정작 첫 글도 쓰기 전에 지쳐버리는 일이 반복되곤 했습니다. 이번에는 반대로 가장 단순한 선택을 했습니다.
+            외부 의존성 없이 <code>index.html</code> 파일 하나만으로 돌아가는 구조입니다.
+          </p>
+
+          <h2>왜 단일 파일로 시작했는가</h2>
+          <ul>
+            <li><strong>관리 비용이 거의 없다:</strong> npm 버전 충돌이나 빌드 에러 걱정 없이 브라우저에서 바로 열고 수정할 수 있습니다.</li>
+            <li><strong>글을 쓰는 문턱이 낮다:</strong> GitHub 웹 에디터에서 <code>POSTS</code> 배열에 항목 하나만 추가하고 커밋하면 끝입니다.</li>
+            <li><strong>실험을 끼워 넣기 쉽다:</strong> HTML·JS가 한곳에 있어 에어포일 시뮬레이션 같은 작은 인터랙티브 도구를 본문에 바로 넣을 수 있습니다.</li>
+          </ul>
+
+          <h2>이곳에 남기고 싶은 것들</h2>
+          <p>
+            완벽한 완성본보다는, 배워가는 과정의 선명한 메모를 모으려 합니다.
+          </p>
+          <ol>
+            <li><strong>기계항공:</strong> 수업과 책에서 만난 수식을 그림이나 작은 코드로 다시 확인한 노트</li>
+            <li><strong>경제·주식:</strong> 금리·환율 같은 거시 흐름을 관심 산업과 연결해 본 짧은 가설 기록</li>
+            <li><strong>프로젝트 & 회고:</strong> 한 달에 한 번, 무엇을 만들었고 무엇이 잘 안 풀렸는지 정리하는 로그</li>
+          </ol>
+          <p>
+            속도보다 꾸준함을 우선해 보려 합니다. 몇 달 뒤 이 페이지를 다시 열었을 때,
+            스스로의 생각이 조금씩 또렷해지는 흔적이 남아 있으면 좋겠습니다.
+          </p>
+        `
+      }
+    ];
+
+    /* ==========================================================================
+       [프로젝트 목록] Projects 탭 카드 데이터
+       - link가 "#post/..."로 시작하면 내부 글로 이동하고, "https://"면 새 탭으로 열립니다.
+       ========================================================================== */
+    const PROJECTS = [
+      {
+        title: "에어포일 양력 인터랙티브 시뮬레이터",
+        status: "2026 · LIVE",
+        description: "HTML5 Canvas만으로 구현한 NACA 2412 단면 유동 시각화 도구. 받음각(-5°~+20°) 변화에 따른 유선 굴절, 실속 박리, 상대 양력계수 곡선을 실시간으로 보여줍니다.",
+        tags: ["Canvas", "유체역학", "Vanilla JS"],
+        link: "#post/lift-and-aoa",
+        linkLabel: "글에서 체험하기"
+      },
+      {
+        title: "기계수치해석 시각화 노트",
+        status: "2026 · PLANNED",
+        description: "상미분방정식 풀이(Euler, RK4), 열전도 유한차분법(FDM), 진동 시스템의 위상 평면을 브라우저 위에서 직접 조절하며 비교하는 학습용 저장소입니다.",
+        tags: ["수치해석", "Python", "시각화"],
+        link: "https://github.com/username",
+        linkLabel: "GitHub (준비 중)"
+      },
+      {
+        title: "거시지표·산업 스크랩 아카이브",
+        status: "2026 · WIP",
+        description: "금리·환율 변동과 항공우주·방산·제조 섹터의 연결고리를 '3줄 요약 · 산업 연결 · 가설 · 용어 정리' 형식으로 꾸준히 모아두는 아카이브입니다.",
+        tags: ["거시경제", "항공우주", "메모"],
+        link: "#post/macro-rates-aerospace",
+        linkLabel: "노트 읽어보기"
+      }
+    ];
+
+    /* ==========================================================================
+       앱 상태 & 유틸리티
+       ========================================================================== */
+    let activeCategory = "전체";
+    let simCleanup = null; // 다른 글/탭으로 이동할 때 애니메이션 루프 정리
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("복사에 실패했습니다.");
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ==========================================================================
+       라이트 / 다크 모드 토글 (localStorage 저장)
+       ========================================================================== */
+    function getSavedTheme() {
+      try {
+        return localStorage.getItem("blog-theme");
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveTheme(theme) {
+      try {
+        localStorage.setItem("blog-theme", theme);
+      } catch (e) {
+        // 샌드박스 등에서 storage가 제한되면 무시
+      }
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const sun = document.getElementById("iconSun");
+      const moon = document.getElementById("iconMoon");
+      if (sun && moon) {
+        sun.style.display = theme === "dark" ? "block" : "none";
+        moon.style.display = theme === "dark" ? "none" : "block";
+      }
+      // 캔버스가 열려 있다면 테마 색상을 반영해 즉시 다시 그리기
+      if (typeof window.__redrawAirfoilSim === "function") {
+        window.__redrawAirfoilSim();
+      }
+    }
+
+    function initTheme() {
+      const saved = getSavedTheme();
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      applyTheme(saved || (prefersDark ? "dark" : "light"));
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        const next = current === "dark" ? "light" : "dark";
+        applyTheme(next);
+        saveTheme(next);
+      });
+    }
+
+    /* ==========================================================================
+       뷰 렌더링 함수들
+       ========================================================================== */
+    function renderPostRow(post) {
+      const tagBadges = post.tags
+        .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
+        .join("");
+      return `
+        <a href="#post/${encodeURIComponent(post.slug)}" class="post-item">
+          <div class="post-date">${escapeHtml(post.date)}</div>
+          <div class="post-body">
+            <h3 class="post-item-title">${escapeHtml(post.title)}</h3>
+            <p class="post-item-excerpt">${escapeHtml(post.excerpt)}</p>
+            <div class="post-meta-inline">
+              <span class="tag">${escapeHtml(post.category)}</span>
+              ${tagBadges}
+              <span>· 읽기 ${escapeHtml(post.readingTime)}</span>
+            </div>
+          </div>
+        </a>
+      `;
+    }
+
+    function renderHome() {
+      const recent = POSTS.slice(0, 3);
+      return `
+        <section class="view-enter">
+          <div class="hero">
+            <p class="hero-eyebrow">${escapeHtml(SITE_CONFIG.subtitle)}</p>
+            <h1>${escapeHtml(SITE_CONFIG.title)}</h1>
+            <p>
+              기계항공공학 공부 내용, 거시경제와 산업을 연결하는 짧은 메모,
+              그리고 직접 만들어본 작은 시뮬레이션과 회고를 차분히 쌓아두는 개인 아카이브입니다.
+            </p>
+            <div class="hero-actions">
+              <a href="#posts" class="btn btn-primary">전체 글 보기</a>
+              <a href="#post/lift-and-aoa" class="btn">에어포일 시뮬레이션</a>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2 class="section-title">Recent Posts</h2>
+            <a href="#posts" class="section-more">모든 글 (${POSTS.length}) →</a>
+          </div>
+          <div class="post-list">
+            ${recent.map(renderPostRow).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPosts() {
+      const filtered = activeCategory === "전체"
+        ? POSTS
+        : POSTS.filter((p) => p.category === activeCategory || p.tags.includes(activeCategory));
+
+      const pills = CATEGORIES.map((cat) => `
+        <button type="button" class="pill ${activeCategory === cat ? "active" : ""}" data-cat="${escapeHtml(cat)}">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+
+      const listHtml = filtered.length > 0
+        ? `<div class="post-list">${filtered.map(renderPostRow).join("")}</div>`
+        : `<div class="empty-state"><strong>${escapeHtml(activeCategory)}</strong> 카테고리에 아직 작성된 글이 없습니다.</div>`;
+
+      return `
+        <section class="view-enter">
+          <div class="page-head">
+            <h1>Posts</h1>
+            <p>주제별로 정리한 학습 노트, 경제 메모, 회고 기록입니다.</p>
+          </div>
+          <div class="filter-row" role="tablist" aria-label="카테고리 필터">
+            ${pills}
+          </div>
+          ${listHtml}
+        </section>
+      `;
+    }
+
+    function renderProjects() {
+      const cards = PROJECTS.map((proj) => {
+        const isExternal = /^https?:\/\//.test(proj.link);
+        const attrs = isExternal ? `target="_blank" rel="noopener noreferrer"` : "";
+        return `
+          <a href="${escapeHtml(proj.link)}" ${attrs} class="project-card">
+            <div class="project-top">
+              <span class="project-status">${escapeHtml(proj.status)}</span>
+              <span class="project-arrow" aria-hidden="true">${isExternal ? "↗" : "→"}</span>
+            </div>
+            <h2 class="project-title">${escapeHtml(proj.title)}</h2>
+            <p class="project-desc">${escapeHtml(proj.description)}</p>
+            <div class="project-tags">
+              ${proj.tags.map((t) => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
+            </div>
+          </a>
+        `;
+      }).join("");
+
+      return `
+        <section class="view-enter">
+          <div class="page-head">
+            <h1>Projects</h1>
+            <p>배운 개념을 눈으로 확인하기 위해 만든 작은 도구와 저장소입니다.</p>
+          </div>
+          <div class="project-grid">
+            ${cards}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAbout() {
+      return `
+        <section class="view-enter">
+          <div class="page-head">
+            <h1>About</h1>
+            <p>만들면서 이해하고, 쓰면서 정리하는 기계항공공학 학부생의 기록 공간입니다.</p>
+          </div>
+
+          <div class="about-card">
+            <h2>소개</h2>
+            <p>
+              안녕하세요, <strong>${escapeHtml(SITE_CONFIG.author)}</strong>입니다.
+              기계항공공학을 공부하며 유체·역학·수치해석처럼 수식으로만 보면 멀게 느껴지는 개념들을
+              그림과 짧은 인터랙티브 코드로 풀어내는 일을 좋아합니다.
+            </p>
+            <p>
+              공학 공부와 함께 금리·환율 같은 거시경제 흐름이 항공우주·제조 산업에 어떻게 닿는지
+              나름의 가설을 세워 기록하고 있습니다. 아래 정보는 <code>SITE_CONFIG</code>에서 자유롭게 수정해 주세요.
+            </p>
+          </div>
+
+          <div class="about-card">
+            <h2>관심 주제</h2>
+            <div class="project-tags" style="gap:8px;">
+              <span class="tag">공기역학 · 유체역학</span>
+              <span class="tag">수치해석 시각화</span>
+              <span class="tag">항공우주 · 방산 산업</span>
+              <span class="tag">거시경제 · 금리/환율</span>
+              <span class="tag">미니 웹 프로젝트</span>
+            </div>
+          </div>
+
+          <div class="about-card">
+            <h2>연락처 &amp; 링크</h2>
+            <div class="contact-list">
+              <div class="contact-row">
+                <span class="contact-label">EMAIL</span>
+                <span class="contact-value">
+                  <span>${escapeHtml(SITE_CONFIG.email)}</span>
+                  <button type="button" class="mini-btn" id="copyEmailBtn">복사</button>
+                </span>
+              </div>
+              <div class="contact-row">
+                <span class="contact-label">GITHUB</span>
+                <span class="contact-value">
+                  <a href="${escapeHtml(SITE_CONFIG.githubUrl)}" target="_blank" rel="noopener noreferrer">
+                    ${escapeHtml(SITE_CONFIG.githubUrl.replace("https://", ""))} ↗
+                  </a>
+                </span>
+              </div>
+              <div class="contact-row">
+                <span class="contact-label">SITE REPO</span>
+                <span class="contact-value">
+                  <a href="${escapeHtml(SITE_CONFIG.repoHint)}" target="_blank" rel="noopener noreferrer">
+                    ${escapeHtml(SITE_CONFIG.repoHint.replace("https://", ""))} ↗
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPostDetail(slug) {
+      const post = POSTS.find((p) => p.slug === slug);
+      if (!post) {
+        return `
+          <section class="view-enter">
+            <a href="#posts" class="back-link">← 목록으로 돌아가기</a>
+            <div class="empty-state">
+              요청한 글을 찾을 수 없습니다.<br />
+              <a href="#posts" style="color:var(--accent); text-decoration:underline; display:inline-block; margin-top:10px;">전체 글 목록 보기</a>
+            </div>
+          </section>
+        `;
+      }
+
+      const tagsHtml = post.tags
+        .map((t) => `<span class="tag">${escapeHtml(t)}</span>`)
+        .join("");
+
+      return `
+        <article class="view-enter">
+          <a href="#posts" class="back-link">← 목록으로 돌아가기</a>
+
+          <header class="article-header">
+            <div class="article-meta">
+              <span>${escapeHtml(post.date)}</span>
+              <span>·</span>
+              <span>${escapeHtml(post.category)}</span>
+              <span>·</span>
+              <span>읽기 약 ${escapeHtml(post.readingTime)}</span>
+            </div>
+            <h1 class="article-title">${escapeHtml(post.title)}</h1>
+            ${post.subtitle ? `<p class="article-subtitle">${escapeHtml(post.subtitle)}</p>` : ""}
+          </header>
+
+          <div class="prose">
+            ${post.content}
+          </div>
+
+          <footer class="article-footer">
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${tagsHtml}
+            </div>
+            <a href="#posts" class="btn">← 목록으로</a>
+          </footer>
+        </article>
+      `;
+    }
+
+    /* ==========================================================================
+       인터랙티브 에어포일 시뮬레이터 (NACA 2412 + 유선 + 실속 와류 + CL-α 곡선)
+       ========================================================================== */
+    function mountAirfoilSimulation() {
+      const canvas = document.getElementById("airfoilCanvas");
+      const curveCanvas = document.getElementById("clCurveCanvas");
+      const slider = document.getElementById("aoaSlider");
+      const aoaValueEl = document.getElementById("aoaValue");
+      const clValueEl = document.getElementById("clValue");
+      const marginValueEl = document.getElementById("marginValue");
+      const sepValueEl = document.getElementById("sepValue");
+      const badgeEl = document.getElementById("flowStatusBadge");
+      const pauseBtn = document.getElementById("simPauseBtn");
+      const resetBtn = document.getElementById("simResetBtn");
+      const presetBtns = Array.from(document.querySelectorAll("[data-aoa]"));
+
+      if (!canvas || !curveCanvas || !slider) return null;
+
+      const ctx = canvas.getContext("2d");
+      const cCtx = curveCanvas.getContext("2d");
+
+      let aoaDeg = parseFloat(slider.value) || 6;
+      let paused = false;
+      let phase = 0;
+      let rafId = null;
+      let width = 640;
+      let height = 290;
+      let cWidth = 180;
+      let cHeight = 82;
+
+      // 실속 및 상대 양력계수 계산 (정성적 물리 근사 모델)
+      // - NACA 2412: 영양력 받음각 약 -2°, 임계 받음각 약 15°
+      function computeAero(deg) {
+        const alpha0 = -2.0;
+        const stallDeg = 15.0;
+        const effRad = ((deg - alpha0) * Math.PI) / 180;
+        const clLinear = 2 * Math.PI * effRad * 0.92;
+
+        // 박리 강도 (0 ~ 1)
+        let separation = 0;
+        if (deg > 12.5) {
+          separation = Math.min(1, Math.pow((deg - 12.5) / 5.5, 1.35));
+        }
+
+        // 실속 이후 CL 드롭
+        let cl = clLinear;
+        if (deg > stallDeg) {
+          const peakCl = 2 * Math.PI * (((stallDeg - alpha0) * Math.PI) / 180) * 0.92;
+          const over = deg - stallDeg;
+          cl = Math.max(0.45, peakCl - over * 0.19 * (1 - 0.15 * Math.exp(-over)));
+        } else if (deg > 12.5) {
+          const blend = (deg - 12.5) / (stallDeg - 12.5);
+          cl = clLinear - blend * blend * 0.14;
+        }
+
+        // 음의 큰 받음각 클램프
+        cl = Math.max(-0.55, Math.min(1.8, cl));
+        return { cl, separation, margin: stallDeg - deg };
+      }
+
+      // NACA 4자리 에어포일 좌표 생성 (NACA 2412)
+      function generateNaca2412(numPoints = 56) {
+        const m = 0.02;  // 최대 캠버 2%
+        const p = 0.4;   // 최대 캠버 위치 40%
+        const t = 0.12;  // 최대 두께 12%
+        const upper = [];
+        const lower = [];
+
+        for (let i = 0; i <= numPoints; i++) {
+          const beta = (i / numPoints) * Math.PI;
+          const x = 0.5 * (1 - Math.cos(beta)); // 코사인 분포로 앞전 정밀도 향상
+          const yt = 5 * t * (
+            0.2969 * Math.sqrt(x) -
+            0.1260 * x -
+            0.3516 * x * x +
+            0.2843 * x * x * x -
+            0.1015 * x * x * x * x
+          );
+
+          let yc = 0;
+          let dyc = 0;
+          if (x < p) {
+            yc = (m / (p * p)) * (2 * p * x - x * x);
+            dyc = ((2 * m) / (p * p)) * (p - x);
+          } else {
+            yc = (m / Math.pow(1 - p, 2)) * ((1 - 2 * p) + 2 * p * x - x * x);
+            dyc = ((2 * m) / Math.pow(1 - p, 2)) * (p - x);
+          }
+          const theta = Math.atan(dyc);
+          upper.push({ x: x - yt * Math.sin(theta), y: yc + yt * Math.cos(theta) });
+          lower.push({ x: x + yt * Math.sin(theta), y: yc - yt * Math.cos(theta) });
+        }
+
+        return upper.concat(lower.reverse());
+      }
+
+      const airfoilUnit = generateNaca2412(56);
+
+      // 테마 색상 읽기
+      function getPalette() {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        return isDark
+          ? {
+              bg: "#151518",
+              grid: "rgba(255,255,255,0.04)",
+              stream: "rgba(147, 197, 253, 0.52)",
+              streamFast: "rgba(96, 165, 250, 0.85)",
+              airfoilFill: "#2a2b32",
+              airfoilStroke: "#d4d4dc",
+              chord: "rgba(255,255,255,0.18)",
+              wake: "rgba(248, 113, 113, 0.72)",
+              liftVec: "#34d399",
+              text: "#ededf0",
+              muted: "#8e8e98",
+              curveLine: "#60a5fa",
+              stallZone: "rgba(248, 113, 113, 0.14)"
+            }
+          : {
+              bg: "#ffffff",
+              grid: "rgba(20,20,22,0.045)",
+              stream: "rgba(37, 99, 235, 0.36)",
+              streamFast: "rgba(29, 78, 216, 0.78)",
+              airfoilFill: "#e9ebf0",
+              airfoilStroke: "#1e293b",
+              chord: "rgba(20,20,22,0.22)",
+              wake: "rgba(220, 38, 38, 0.65)",
+              liftVec: "#059669",
+              text: "#141416",
+              muted: "#6b7280",
+              curveLine: "#1d4ed8",
+              stallZone: "rgba(220, 38, 38, 0.09)"
+            };
+      }
+
+      // 캔버스 DPI 리사이즈
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          width = rect.width;
+          height = rect.height;
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        const cRect = curveCanvas.getBoundingClientRect();
+        if (cRect.width > 0 && cRect.height > 0) {
+          cWidth = cRect.width;
+          cHeight = cRect.height;
+          curveCanvas.width = Math.round(cWidth * dpr);
+          curveCanvas.height = Math.round(cHeight * dpr);
+          cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      // CL-α 미니 그래프 그리기
+      function drawCurve(palette) {
+        cCtx.clearRect(0, 0, cWidth, cHeight);
+        const padL = 10;
+        const padR = 10;
+        const padT = 12;
+        const padB = 16;
+        const plotW = cWidth - padL - padR;
+        const plotH = cHeight - padT - padB;
+
+        const mapX = (deg) => padL + ((deg - (-5)) / 25) * plotW;
+        const mapY = (cl) => padT + (1 - (cl - (-0.6)) / 2.4) * plotH;
+
+        // 실속 구역 배경 (15° ~ 20°)
+        const stallX = mapX(15);
+        cCtx.fillStyle = palette.stallZone;
+        cCtx.fillRect(stallX, padT, cWidth - padR - stallX, plotH);
+
+        // CL=0 기준선
+        cCtx.strokeStyle = palette.grid;
+        cCtx.lineWidth = 1;
+        cCtx.beginPath();
+        cCtx.moveTo(padL, mapY(0));
+        cCtx.lineTo(cWidth - padR, mapY(0));
+        cCtx.stroke();
+
+        // 곡선 경로
+        cCtx.strokeStyle = palette.curveLine;
+        cCtx.lineWidth = 1.8;
+        cCtx.beginPath();
+        for (let d = -5; d <= 20; d += 0.5) {
+          const { cl } = computeAero(d);
+          const x = mapX(d);
+          const y = mapY(cl);
+          if (d === -5) cCtx.moveTo(x, y);
+          else cCtx.lineTo(x, y);
+        }
+        cCtx.stroke();
+
+        // 현재 받음각 점
+        const curr = computeAero(aoaDeg);
+        const cx = mapX(aoaDeg);
+        const cy = mapY(curr.cl);
+        cCtx.fillStyle = aoaDeg > 15 ? palette.wake : palette.curveLine;
+        cCtx.beginPath();
+        cCtx.arc(cx, cy, 4, 0, Math.PI * 2);
+        cCtx.fill();
+
+        // 라벨
+        cCtx.fillStyle = palette.muted;
+        cCtx.font = "10px ui-monospace, monospace";
+        cCtx.fillText("CL-α", padL + 2, cHeight - 4);
+        cCtx.fillText("15°", stallX - 8, cHeight - 4);
+      }
+
+      // 메인 에어포일 + 유선 그리기
+      function drawMain() {
+        const pal = getPalette();
+        const aero = computeAero(aoaDeg);
+        const aoaRad = (aoaDeg * Math.PI) / 180;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, width, height);
+
+        // 미세 배경 격자
+        ctx.strokeStyle = pal.grid;
+        ctx.lineWidth = 1;
+        const gridStep = 28;
+        ctx.beginPath();
+        for (let x = gridStep; x < width; x += gridStep) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, height);
+        }
+        for (let y = gridStep; y < height; y += gridStep) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(width, y);
+        }
+        ctx.stroke();
+
+        // 에어포일 중심 및 코드 길이
+        const chord = Math.min(230, width * 0.42);
+        const cx = width * 0.46;
+        const cy = height * 0.54;
+        const scale = chord;
+
+        // 유선 계산 및 렌더링
+        const numLines = 15;
+        const spread = height * 0.88;
+        const halfSpread = spread / 2;
+
+        for (let i = 0; i < numLines; i++) {
+          const baseOffset = -halfSpread + (i / (numLines - 1)) * spread;
+          const y0 = cy + baseOffset;
+          const normDist = baseOffset / (chord * 0.45);
+          const isUpperNear = normDist < 0 && normDist > -1.35;
+
+          ctx.beginPath();
+          const steps = 64;
+          for (let s = 0; s <= steps; s++) {
+            const px = (s / steps) * width;
+            const dx = (px - cx) / chord; // 코드 기준 정규화 거리
+
+            // 가우시안 형태로 날개 주변에서 유선 굴절
+            const envelope = Math.exp(-Math.pow(dx / 0.78, 2));
+            const verticalDecay = Math.exp(-Math.pow(Math.abs(baseOffset) / (chord * 0.42), 1.45));
+
+            // 1) 두께에 의한 대칭 밀어냄
+            const sign = baseOffset < 0 ? -1 : 1;
+            const thicknessPush = sign * 0.11 * chord * envelope * verticalDecay;
+
+            // 2) 받음각 및 양력에 의한 순환/상향 접근 & 하향류(downwash)
+            const liftStrength = aero.cl * 0.16 * chord;
+            let circulationShift = 0;
+            if (dx < 0) {
+              circulationShift = -liftStrength * 0.35 * envelope * verticalDecay;
+            } else {
+              const downwash = Math.min(1, dx * 1.15);
+              circulationShift = liftStrength * (0.28 + 0.65 * downwash) * verticalDecay * Math.exp(-Math.pow(dx / 2.2, 2));
+            }
+
+            // 3) 실속 시 윗면 박리 파동
+            let stallWave = 0;
+            if (aero.separation > 0.02 && dx > -0.25 && isUpperNear) {
+              const wakeGrowth = Math.min(1, (dx + 0.25) / 0.85);
+              const wakeEnv = Math.exp(-Math.pow(Math.max(0, dx - 0.55) / 1.4, 2));
+              const liftAway = -aero.separation * chord * 0.17 * wakeGrowth * verticalDecay;
+              const osc = Math.sin(dx * 10 - phase * 6.5 + i * 0.9) * aero.separation * 11 * wakeGrowth * wakeEnv;
+              stallWave = liftAway + osc;
+            }
+
+            const py = y0 + thicknessPush + circulationShift + stallWave;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+
+          ctx.strokeStyle = isUpperNear && aero.cl > 0.4 && aero.separation < 0.5
+            ? pal.streamFast
+            : pal.stream;
+          ctx.lineWidth = isUpperNear && aero.cl > 0.4 ? 1.5 : 1.15;
+
+          // 흐르는 대시 효과로 유속감 표현
+          ctx.setLineDash([16, 10]);
+          const speedMult = isUpperNear && aero.separation < 0.5 ? 1.38 : 1.0;
+          ctx.lineDashOffset = -phase * 58 * speedMult;
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // 실속 와류 (박리 영역) 시각화
+        if (aero.separation > 0.08) {
+          const vortexCount = Math.round(2 + aero.separation * 5);
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(aoaRad);
+
+          for (let v = 0; v < vortexCount; v++) {
+            const prog = ((v / vortexCount) + (phase * 0.55)) % 1;
+            const vx = -0.05 * scale + prog * (0.95 * scale);
+            const vy = -0.08 * scale - prog * (0.14 + aero.separation * 0.16) * scale + Math.sin(prog * 9 + phase * 5) * 4;
+            const r = (5 + prog * 14) * aero.separation;
+
+            ctx.beginPath();
+            ctx.strokeStyle = pal.wake;
+            ctx.globalAlpha = (1 - prog) * 0.85;
+            ctx.lineWidth = 1.6;
+            const startAng = phase * 5.2 + v;
+            ctx.arc(vx, vy, r, startAng, startAng + Math.PI * 1.45);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 에어포일 본체 그리기 (회전 중심: 1/4 코드 지점 = 공력중심 부근)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(aoaRad);
+
+        // 시위선 (Chord Line)
+        ctx.strokeStyle = pal.chord;
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-0.32 * scale, 0);
+        ctx.lineTo(0.84 * scale, 0);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 에어포일 폴리곤
+        ctx.beginPath();
+        airfoilUnit.forEach((pt, idx) => {
+          const x = (pt.x - 0.25) * scale;
+          const y = -pt.y * scale;
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.closePath();
+        ctx.fillStyle = pal.airfoilFill;
+        ctx.fill();
+        ctx.strokeStyle = pal.airfoilStroke;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // 공력중심 점 (1/4 chord)
+        ctx.fillStyle = pal.airfoilStroke;
+        ctx.beginPath();
+        ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 상대 양력 벡터 화살표 (수직)
+        const liftLen = Math.max(-36, Math.min(86, aero.cl * 50));
+        if (Math.abs(liftLen) > 4) {
+          const tipY = cy - liftLen;
+          ctx.save();
+          ctx.strokeStyle = aero.separation > 0.55 ? pal.wake : pal.liftVec;
+          ctx.fillStyle = aero.separation > 0.55 ? pal.wake : pal.liftVec;
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx, tipY);
+          ctx.stroke();
+
+          // 화살촉
+          const dir = liftLen > 0 ? -1 : 1;
+          ctx.beginPath();
+          ctx.moveTo(cx, tipY + dir * 2);
+          ctx.lineTo(cx - 5, tipY - dir * 7);
+          ctx.lineTo(cx + 5, tipY - dir * 7);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.font = "600 11.5px ui-monospace, monospace";
+          ctx.fillText("L", cx + 9, tipY + (liftLen > 0 ? 6 : -2));
+          ctx.restore();
+        }
+
+        // 좌측 상단 자유류 속도 화살표 표시
+        ctx.fillStyle = pal.muted;
+        ctx.font = "11px ui-monospace, monospace";
+        ctx.fillText("V∞ (자유류) →", 14, 22);
+
+        // 우측 상단 실속 경고 텍스트
+        if (aoaDeg > 15) {
+          ctx.fillStyle = pal.wake;
+          ctx.font = "600 12px var(--font-sans)";
+          ctx.textAlign = "right";
+          ctx.fillText("⚠ 실속 경고 · 유동 박리 발생", width - 14, 22);
+          ctx.textAlign = "left";
+        }
+
+        drawCurve(pal);
+      }
+
+      // 수치 및 배지 UI 업데이트
+      function updateReadouts() {
+        const aero = computeAero(aoaDeg);
+        aoaValueEl.textContent = `${aoaDeg >= 0 ? "+" : ""}${aoaDeg.toFixed(1)}°`;
+        clValueEl.textContent = aero.cl.toFixed(2);
+        marginValueEl.textContent = aero.margin >= 0 ? `${aero.margin.toFixed(1)}°` : "초과";
+        sepValueEl.textContent = `${Math.round(aero.separation * 100)}%`;
+
+        badgeEl.classList.remove("status-ok", "status-warn", "status-stall");
+        if (aoaDeg > 15) {
+          badgeEl.textContent = "실속 경고 (Stall)";
+          badgeEl.classList.add("status-stall");
+        } else if (aoaDeg >= 12.5) {
+          badgeEl.textContent = "실속 임박";
+          badgeEl.classList.add("status-warn");
+        } else {
+          badgeEl.textContent = "정상 유동";
+          badgeEl.classList.add("status-ok");
+        }
+
+        presetBtns.forEach((btn) => {
+          btn.classList.toggle("active", Math.abs(parseFloat(btn.dataset.aoa) - aoaDeg) < 0.01);
+        });
+      }
+
+      function onSliderInput() {
+        aoaDeg = parseFloat(slider.value);
+        updateReadouts();
+        drawMain();
+      }
+
+      function onPresetClick(e) {
+        const target = e.currentTarget;
+        aoaDeg = parseFloat(target.dataset.aoa);
+        slider.value = String(aoaDeg);
+        updateReadouts();
+        drawMain();
+      }
+
+      function onPauseClick() {
+        paused = !paused;
+        pauseBtn.textContent = paused ? "재생" : "일시정지";
+      }
+
+      function onResetClick() {
+        aoaDeg = 6;
+        slider.value = "6";
+        paused = false;
+        pauseBtn.textContent = "일시정지";
+        updateReadouts();
+        drawMain();
+      }
+
+      function onResize() {
+        resizeCanvases();
+        drawMain();
+      }
+
+      slider.addEventListener("input", onSliderInput);
+      pauseBtn.addEventListener("click", onPauseClick);
+      resetBtn.addEventListener("click", onResetClick);
+      presetBtns.forEach((btn) => btn.addEventListener("click", onPresetClick));
+      window.addEventListener("resize", onResize);
+
+      window.__redrawAirfoilSim = () => drawMain();
+
+      resizeCanvases();
+      updateReadouts();
+      drawMain();
+
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        if (!paused) {
+          phase += dt * 1.15;
+          drawMain();
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+      rafId = requestAnimationFrame(loop);
+
+      return function cleanup() {
+        if (rafId) cancelAnimationFrame(rafId);
+        slider.removeEventListener("input", onSliderInput);
+        pauseBtn.removeEventListener("click", onPauseClick);
+        resetBtn.removeEventListener("click", onResetClick);
+        presetBtns.forEach((btn) => btn.removeEventListener("click", onPresetClick));
+        window.removeEventListener("resize", onResize);
+        delete window.__redrawAirfoilSim;
+      };
+    }
+
+    /* ==========================================================================
+       해시 라우터 (#home, #posts, #projects, #about, #post/<slug>)
+       ========================================================================== */
+    function updateActiveNav(routeName) {
+      document.querySelectorAll(".nav-link").forEach((link) => {
+        const isCurrent = link.dataset.nav === routeName;
+        link.classList.toggle("active", isCurrent);
+        if (isCurrent) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+    }
+
+    function renderRoute() {
+      if (typeof simCleanup === "function") {
+        simCleanup();
+        simCleanup = null;
+      }
+
+      const rawHash = window.location.hash.replace(/^#/, "") || "home";
+      const app = document.getElementById("app");
+      let html = "";
+      let activeNav = "home";
+
+      if (rawHash.startsWith("post/")) {
+        const slug = decodeURIComponent(rawHash.slice(5));
+        html = renderPostDetail(slug);
+        activeNav = "posts";
+        app.innerHTML = html;
+        if (slug === "lift-and-aoa") {
+          simCleanup = mountAirfoilSimulation();
+        }
+      } else if (rawHash === "posts") {
+        html = renderPosts();
+        activeNav = "posts";
+        app.innerHTML = html;
+        app.querySelectorAll("[data-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeCategory = btn.dataset.cat;
+            renderRoute();
+          });
+        });
+      } else if (rawHash === "projects") {
+        html = renderProjects();
+        activeNav = "projects";
+        app.innerHTML = html;
+      } else if (rawHash === "about") {
+        html = renderAbout();
+        activeNav = "about";
+        app.innerHTML = html;
+        const copyBtn = document.getElementById("copyEmailBtn");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", () => {
+            copyText(SITE_CONFIG.email, "이메일 주소가 복사되었습니다.");
+          });
+        }
+      } else {
+        html = renderHome();
+        activeNav = "home";
+        app.innerHTML = html;
+      }
+
+      updateActiveNav(activeNav);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    /* ==========================================================================
+       초기화
+       ========================================================================== */
+    function init() {
+      document.title = `${SITE_CONFIG.title} — ${SITE_CONFIG.subtitle}`;
+      const siteTitle = document.getElementById("siteTitle");
+      if (siteTitle) siteTitle.textContent = SITE_CONFIG.title;
+      const footerText = document.getElementById("footerText");
+      if (footerText) footerText.textContent = `© ${SITE_CONFIG.year} ${SITE_CONFIG.title}. Built as a single HTML file.`;
+
+      initTheme();
+      window.addEventListener("hashchange", renderRoute);
+      renderRoute();
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", init);
+    } else {
+      init();
+    }
+  </script>
 </body>
 </html>
